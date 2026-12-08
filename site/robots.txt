@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /services-step-2
+Disallow: /success
+Disallow: /amp-success
+Sitemap: https://www.rovirapropertymanagement.com/sitemap.xml
