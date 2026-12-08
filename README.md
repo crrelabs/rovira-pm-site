@@ -47,7 +47,7 @@ The script reads the live sitemap and pages. It does not copy PMW stock art. Own
 | `/success`, `/amp-success`, `/services-step-2` | Kept for the form flow, `noindex`, and omitted from the sitemap, matching the old `robots.txt`. |
 | `/quickbooks-terms`, `/quickbooks-privacy`, `/quickbooks-disconnected` | Kept at the same paths with the same text. |
 | `/miami-homes-for-sale` | Linked from the mortgage calculator on the live site and returns 404 there. The link is unchanged. No page was invented. |
-| `/our-team` | Kept because it is a public URL. The live copy is still the PMW sample (Jane Smith, John Doe, Denver, `email@example.com`). The real team is on `/about`. Placeholder faces were not added. |
+| `/our-team` | Uses the real team from `/about`: Carlos Rovira, Isabel Rovira, Jennifer Lawson, Joclynn Feito, Vanessa Oviedo (logo mark; the live About page has no bio), and Cecelia Columbro, with the titles and bios published there. |
 
 134 URLs are in `sitemap.xml` (99 posts and 35 other public pages). 137 HTML pages are generated, plus the `/index` redirect and `404.html`. Nothing in the sitemap failed to download.
 
@@ -57,9 +57,8 @@ Old in-content links that PMW already redirects or that 404 were pointed at the 
 
 1. Replace `FORM_ENDPOINT` in `src/config.js` and rebuild, or edit `site/assets/config.js`.
 2. Uncomment the GA4 snippet and set the real measurement ID. Call tracking, if you still want it, is a separate setup.
-3. Confirm `/our-team` should stay. Replace or remove the sample biographies.
-4. Supply any property or team photos you want swapped in. See `IMAGES.md`.
-5. Only after Carlos approves the domain change, point DNS at the host. Do not add a `CNAME` file until then.
+3. Supply any property or team photos you want swapped in. See `IMAGES.md`. Vanessa Oviedo has no portrait on the live About page, so her photo is the company mark.
+4. Only after Carlos approves the domain change, point DNS at the host. Do not add a `CNAME` file until then.
 
 ## Forms
 

@@ -1796,6 +1796,22 @@ def main():
     order = {item["path"]: index for index, item in enumerate(posts)}
     pages.sort(key=lambda item: (item["kind"] != "home", item["kind"] == "post", order.get(item["path"], 0), item["path"]))
 
+    about_page = next(item for item in pages if item["path"] == "/about")
+    team_page = next(item for item in pages if item["path"] == "/our-team")
+    about_tree = BeautifulSoup(about_page["html"], "lxml")
+    meet = next(
+        tag for tag in about_tree.find_all(["h2", "h3"])
+        if tag.get_text(" ", strip=True) == "Meet the Team"
+    )
+    team_page["html"] = "".join([str(meet)] + [str(sib) for sib in meet.next_siblings])
+    team_page["h1"] = "Meet the Team"
+    team_page["strip_matching_heading"] = "Meet the Team"
+    for image in BeautifulSoup(team_page["html"], "lxml").find_all("img"):
+        src = image.get("src") or ""
+        key = "img/" + src.split("img/", 1)[-1] if "img/" in src else ""
+        if key in CATALOG:
+            record("/our-team", "team member", key, "Same headshot and role as on the About page")
+
     copy_static()
     record("/", "header logo", "img/logo.webp", "Header, about 52px tall")
     record("/", "footer logo", "img/logo.webp", "Footer on a white pad, about 46px tall")

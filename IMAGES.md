@@ -29,9 +29,10 @@ The live site used `rovira-logo_1.png` as the picture next to Vanessa Oviedo. Th
 - Source: https://www.rovirapropertymanagement.com/images/people/rovira-logo_1.png
 - Why it is Rovira's: Brand mark. The live About page uses this logo file where Vanessa Oviedo is named. It is not a portrait, so it is not presented as her photo.
 - Alt text used: Rovira Property Management logo
-- Slots (3):
+- Slots (4):
   - column; content image; pages: /about
   - section; content image; pages: /our-team, /our-team
+  - team member; Same headshot and role as on the About page; pages: /our-team
 
 ### `img/og.webp`
 - Source: Composed in this repo from img/logo.webp plus the live tagline “Less Stress, More Profit”.
@@ -44,36 +45,41 @@ The live site used `rovira-logo_1.png` as the picture next to Vanessa Oviedo. Th
 - Source: https://www.rovirapropertymanagement.com/images/people/carlos-rovira.webp
 - Why it is Rovira's: Headshot shown on the live About page beside the Carlos Rovira biography.
 - Alt text used: Picture of Carlos Rovira
-- Slots (1):
+- Slots (2):
   - column; content image; pages: /about
+  - team member; Same headshot and role as on the About page; pages: /our-team
 
 ### `img/team/isabel-rovira.webp`
 - Source: https://www.rovirapropertymanagement.com/images/people/isabel-rovira.webp
 - Why it is Rovira's: Headshot shown on the live About page beside Isabel Rovira.
 - Alt text used: Picture of Isabel Rovira
-- Slots (1):
+- Slots (2):
   - column; content image; pages: /about
+  - team member; Same headshot and role as on the About page; pages: /our-team
 
 ### `img/team/jennifer-lawson.webp`
 - Source: https://www.rovirapropertymanagement.com/images/people/jennifer-lawson.webp
 - Why it is Rovira's: Headshot shown on the live About page beside Jennifer Lawson.
 - Alt text used: Picture of Jennifer Lawson
-- Slots (1):
+- Slots (2):
   - column; content image; pages: /about
+  - team member; Same headshot and role as on the About page; pages: /our-team
 
 ### `img/team/joclynn-feito.webp`
 - Source: https://www.rovirapropertymanagement.com/images/people/joclynn-feito.webp
 - Why it is Rovira's: Headshot shown on the live About page beside Joclynn Feito.
 - Alt text used: Picture of Joclynn Feito
-- Slots (1):
+- Slots (2):
   - column; content image; pages: /about
+  - team member; Same headshot and role as on the About page; pages: /our-team
 
 ### `img/team/cecelia-columbro.webp`
 - Source: https://www.rovirapropertymanagement.com/images/people/Cecelia%20Columbro.webp
 - Why it is Rovira's: Headshot shown on the live About page beside Cecelia Columbro.
 - Alt text used: Picture of Cecelia Columbro
-- Slots (1):
+- Slots (2):
   - column; content image; pages: /about
+  - team member; Same headshot and role as on the About page; pages: /our-team
 
 ## Unsplash stock
 
