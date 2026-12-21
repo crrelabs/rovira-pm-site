@@ -135,6 +135,12 @@ CATALOG = {
         "why": "Headshot shown on the live About page beside Cecelia Columbro.",
         "alt": "Picture of Cecelia Columbro",
     },
+    "img/photos/hero-living.webp": {
+        "kind": "ai",
+        "prompt": "Photorealistic bright living room, light gray sofa on the right with a mustard waffle-knit throw and patterned pillows, small wood side table on the left, woven basket, hanging plant, line drawing on a warm off-white wall, soft daylight, no people, no text, no logos.",
+        "alt": "Bright living room with a light sofa and mustard throw",
+        "depicts": "Generic living room. Not a Rovira property.",
+    },
     "img/photos/living-room.webp": {
         "kind": "ai",
         "prompt": "Bright airy living room interior with a light gray sofa, linen throw, and a large window, pale walls, soft daylight, no people, no text, no logos.",
@@ -925,7 +931,7 @@ def json_ld():
         "@type": ["LocalBusiness", "RealEstateAgent"],
         "name": "Rovira Property Management",
         "url": ORIGIN + "/",
-        "telephone": "+1-888-669-0096",
+        "telephone": "+1-786-758-3100",
         "email": "info@rovirapm.com",
         "image": PREVIEW + "/img/logo.webp",
         "address": {
@@ -960,7 +966,7 @@ def nav_html(page):
     <a class="btn light" href="{esc(RESIDENT_PORTAL)}">Pay Rent</a>
     <a class="btn light" href="{esc(site_href(p, '/maintenance'))}">Repair Request</a>
   </div>
-  <div class="nav-item">{a("/", "Home")}</div>
+  <div class="nav-item home-link">{a("/", "Home")}</div>
   <div class="nav-item">
     {a("/miami-property-management", "Services")}
     <div class="dropdown wide">
@@ -1058,7 +1064,7 @@ def footer_html(page):
         12394 SW 82nd Ave<br>
         Pinecrest, FL 33156
       </address>
-      <p><a href="tel:+18886690096">(888) 669-0096</a><br>
+      <p><a href="tel:+17867583100">(786) 758-3100</a><br>
       <a href="mailto:info@rovirapm.com">info@rovirapm.com</a></p>
       <div class="social">
         <a href="https://www.facebook.com/rovirapm" target="_blank" rel="noopener noreferrer">Facebook</a>
@@ -1119,7 +1125,7 @@ def head_html(page):
   <div class="header-bar">
     <a class="logo" href="{esc(site_href(p, '/'))}"><img src="{esc(asset(p, 'img/logo.webp'))}" alt="Rovira Property Management Logo"></a>
     {nav_html(page)}
-    <a class="header-phone" href="tel:+18886690096">(888) 669-0096</a>
+    <a class="header-phone" href="tel:+17867583100">(786) 758-3100</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
   </div>
 </header>
@@ -1134,9 +1140,14 @@ def page_hero(page, image_key="img/photos/house-exterior.webp"):
     record(page["path"], "page banner", image_key, "Full-width header, about 240px tall, cover crop of a 16:9 image")
     style = f"background-image:url('{asset(page['path'], image_key)}')"
     kicker = f"<p>{esc(page['hero_sub'])}</p>" if page.get("hero_sub") else ""
-    heading = f"<h1>{esc(page['h1'])}</h1>" if page.get("h1") else ""
-    lead = f"<p>{esc(page['hero_lead'])}</p>" if page.get("hero_lead") and page.get("hero_lead") != page.get("h1") else ""
-    return f'<section class="page-hero" style="{style}"><div class="wrap">{heading}{lead}{kicker}</div></section>'
+    banner_title = page.get("hero_lead") or ("" if "<h1" in (page.get("html") or "").lower() else page.get("h1") or "")
+    heading = f"<h1>{esc(banner_title)}</h1>" if banner_title else ""
+    lead = ""
+    if page.get("hero_lead") and page.get("hero_sub"):
+        lead = f"<p>{esc(page['hero_sub'])}</p>"
+    elif page.get("hero_sub") and page.get("hero_sub") != banner_title:
+        lead = f"<p>{esc(page['hero_sub'])}</p>"
+    return f'<section class="page-hero" style="{style}"><div class="wrap">{heading}{lead}</div></section>'
 
 
 def subnav_html(page):
@@ -1189,6 +1200,24 @@ def reviews_html(page, reviews):
     return f'<section class="section gray"><div class="wrap-wide"><h2>Testimonials</h2><div class="reviews">{"".join(cards)}</div></div></section>'
 
 
+def cta_sidebar(page):
+    cards = [
+        ("c1", "Property Management", [("/miami-property-management", "Our Services"), ("/pricing", "Our Pricing")]),
+        ("c2", "Search Properties", [("/miami-homes-for-rent", "Available Rentals"), (APPLY_URL, "Apply Now"), ("/tenant-faq", "Qualifications")]),
+        ("c3", "Current Owners", [(OWNER_PORTAL, "Portal"), ("/owners", "Resources"), ("/owner-faq", "FAQ")]),
+        ("c4", "Current Tenants", [(RESIDENT_PORTAL, "Portal"), ("/tenants", "Resources"), ("/tenant-faq", "FAQ")]),
+    ]
+    blocks = []
+    for color, title, links in cards:
+        items = []
+        for target, label in links:
+            href = target if target.startswith("http") else site_href(page["path"], target)
+            extra = ' target="_blank" rel="noopener noreferrer"' if target.startswith("http") else ""
+            items.append(f'<a href="{esc(href)}"{extra}>{esc(label)}</a>')
+        blocks.append(f'<article class="card {color}"><h3>{esc(title)}</h3>{"".join(items)}</article>')
+    return f'<aside class="side-cards">{"".join(blocks)}</aside>'
+
+
 def aside_for(page):
     forms = page.get("forms") or []
     blocks = []
@@ -1225,17 +1254,28 @@ def shell(page, main, reviews):
     return doc
 
 
+def strip_emoji(text):
+    return "".join(ch for ch in text if ord(ch) < 0x2300 or ch in "–—’“”…★")
+
+
 def write_page(path, html_doc):
     if path == "/":
         dest = OUT / "index.html"
     else:
         dest = OUT / path.strip("/") / "index.html"
     dest.parent.mkdir(parents=True, exist_ok=True)
+    html_doc = (
+        strip_emoji(html_doc).replace("(888) 669-0096", "(786) 758-3100")
+        .replace("888-669-0096", "786-758-3100")
+        .replace("tel:+18886690096", "tel:+17867583100")
+        .replace("tel:+1-888-669-0096", "tel:+1-786-758-3100")
+        .replace("+1-888-669-0096", "+1-786-758-3100")
+    )
     dest.write_text(html_doc, encoding="utf-8")
 
 
 def render_home(page, home, reviews):
-    record(page["path"], "home hero", "img/photos/living-room.webp", "Full-bleed hero, about 78vh, 16:9 cover")
+    record(page["path"], "home hero", "img/photos/hero-living.webp", "Full-bleed hero, about 100vh, 16:9 cover")
     cards = [
         ("c1", "Property Management", [
             ("/miami-property-management", "Our Services"),
@@ -1285,20 +1325,25 @@ def render_home(page, home, reviews):
             f'<section class="section cta"><div class="wrap"><h2><a href="{esc(rewrite_href(home["cta_href"], "/"))}">'
             f'{esc(home["cta_text"])}</a></h2></div></section>'
         )
-    hero_style = f"background-image:url('{asset('/', 'img/photos/living-room.webp')}')"
+    hero_style = f"background-image:url('{asset('/', 'img/photos/hero-living.webp')}')"
     main = f"""
 <section class="hero" style="{hero_style}">
-  <div class="wrap hero-inner">
-    <h1>{esc(page.get("h1") or "Miami Property Management")}</h1>
+  <div class="hero-inner">
+    <h1><span class="hero-kicker">Miami</span> Property Management</h1>
     <h2>Less Stress, More Profit</h2>
   </div>
+  <div class="cards">{''.join(card_html)}</div>
 </section>
-<div class="wrap-wide cards">{''.join(card_html)}</div>
-<section class="section center">
-  <div class="wrap lead">
-    <h2>{esc(home["welcome_heading"])}</h2>
-    {paras}
-    {welcome_btn}
+<section class="section welcome">
+  <div class="wrap-wide">
+    <h2><span class="kicker">Welcome to</span> Rovira Property Management</h2>
+    <div class="welcome-row">
+      <div class="welcome-copy">
+        {paras}
+        {welcome_btn}
+      </div>
+      <div class="video welcome-video"><iframe src="https://www.youtube-nocookie.com/embed/so3-qomqLIc" title="Why it Pays" loading="lazy" allowfullscreen></iframe></div>
+    </div>
   </div>
 </section>
 <section class="section gray">
@@ -1336,7 +1381,7 @@ def render_blog(page, posts):
             f'<p class="meta">{esc(post.get("author") or "")}</p></div></a>'
         )
     main = f"""
-{page_hero(page, "img/photos/documents.webp")}
+{page_hero(page, "img/photos/house-exterior.webp")}
 <section class="section"><div class="wrap-wide">
   <label for="blog-search">Search</label>
   <input class="search" id="blog-search" type="search" data-blog-search placeholder="Search">
@@ -1420,7 +1465,7 @@ def render_contact(page):
   <div class="content">
     <h2>Rovira Property Management</h2>
     <address>12394 SW 82nd Ave<br>Pinecrest, FL 33156</address>
-    <p><a href="tel:+18886690096">(888) 669-0096</a><br>
+    <p><a href="tel:+17867583100">(786) 758-3100</a><br>
     <a href="mailto:info@rovirapm.com">info@rovirapm.com</a></p>
     <iframe class="map" title="Map showing Rovira Property Management, 12394 SW 82nd Ave, Pinecrest, FL 33156" loading="lazy" src="https://www.google.com/maps?q=12394+SW+82nd+Ave,+Pinecrest,+FL+33156&amp;output=embed"></iframe>
     <p><a href="https://www.google.com/maps/search/?api=1&amp;query=12394+SW+82nd+Ave,+Pinecrest,+FL+33156">Open in Google Maps</a></p>
@@ -1498,9 +1543,18 @@ def render_mortgage(page):
 
 def render_standard(page, reviews):
     aside = aside_for(page)
+    if not aside and page["path"] not in ("/blog", "/sitemap"):
+        aside = cta_sidebar(page)
     layout = "layout" if aside else ""
-    content = strip_h1(page.get("html") or "", page.get("strip_matching_heading") or "") if page.get("h1") else (page.get("html") or "")
-    # h1 is in the hero when present
+    html = page.get("html") or ""
+    banner_has_h1 = not page.get("hero_lead") and "<h1" not in html.lower()
+    if banner_has_h1 and page.get("h1"):
+        content = strip_h1(html, page.get("strip_matching_heading") or "")
+    elif page.get("strip_matching_heading"):
+        content = strip_h1(html, page.get("strip_matching_heading") or "")
+    else:
+        content = html
+    # h1 stays in the body when the live page puts it there
     main = f"""
 {page_hero(page)}
 {subnav_html(page)}

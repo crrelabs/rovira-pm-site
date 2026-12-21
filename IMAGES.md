@@ -1,6 +1,6 @@
 # Images
 
-Counts: **9 owned**, **6 Unsplash stock**, **7 AI-generated**. AI slots left for Carlos to generate: **0**.
+Counts: **9 owned**, **6 Unsplash stock**, **8 AI-generated**. AI slots left for Carlos to generate: **0**.
 
 No PMW, Bigstock, or NestHub artwork is in this repo. Stock and AI photos are generic. They are not labeled as Rovira properties or staff. Team headshots are the photos already published on the live About page.
 
@@ -144,26 +144,32 @@ The live site used `rovira-logo_1.png` as the picture next to Vanessa Oviedo. Th
 
 ## AI-generated
 
+### `img/photos/hero-living.webp`
+- Prompt: Photorealistic bright living room, light gray sofa on the right with a mustard waffle-knit throw and patterned pillows, small wood side table on the left, woven basket, hanging plant, line drawing on a warm off-white wall, soft daylight, no people, no text, no logos.
+- Depicts: Generic living room. Not a Rovira property.
+- Alt text used: Bright living room with a light sofa and mustard throw
+- Slots (1):
+  - home hero; Full-bleed hero, about 100vh, 16:9 cover; pages: /
+
 ### `img/photos/living-room.webp`
 - Prompt: Bright airy living room interior with a light gray sofa, linen throw, and a large window, pale walls, soft daylight, no people, no text, no logos.
 - Depicts: Generic living room. Not a Rovira property.
 - Alt text used: Bright living room with a light sofa
-- Slots (3):
+- Slots (2):
   - intro; content image, replaced PMW or stock artwork; pages: /marketing
   - body; content image, replaced PMW or stock artwork; pages: /blog
-  - home hero; Full-bleed hero, about 78vh, 16:9 cover; pages: /
 
 ### `img/photos/house-exterior.webp`
 - Prompt: Daytime photograph of a generic single-family suburban house with light stucco, a small lawn, and a palm tree, no readable address numbers, no people, no logos, no text.
 - Depicts: Generic house exterior. Not a Rovira-managed property.
 - Alt text used: Single-story house with a palm tree
-- Slots (70):
-  - body; content image, replaced PMW or stock artwork; pages: /owners, /services-step-2, /agents, /blog, /blog
+- Slots (73):
+  - body; content image, replaced PMW or stock artwork; pages: /owners, /services-step-2, /agents, /blog, /blog, /blog
   - intro; content image, replaced PMW or stock artwork; pages: /rent-collection
-  - blog featured image; 16:9 feature, up to 1120px wide. Generic topic image, not a company property or staff photo.; pages: /blog/how-hiring-a-property-manager-can-essentially-pay-for-itself-a-guide-for-real-estate-investors, /blog/how-to-choose-the-right-property-management-company-in-south-florida, /blog/a-prosperous-start-preparing-your-rental-properties-for-success-in-the-new-year, /blog/the-power-of-technology-why-hiring-a-property-manager-with-robust-software-is-crucial-in-miami-and-s, /blog/out-of-state-real-estate-investing-property-management-systems-with-carlos-rovira-investor-financing, /blog/independence-chamber-of-commerce-member-of-the-week-alfredo-garcia-rovira-realty, /blog/meet-the-expert-property-management-insights-by-carlos-rovira-on-the-dje-podcast, /blog/what-qualifies-as-a-good-income-property, /blog/we-are-in-a-sellers-marketkind-of, /blog/recommended-reading-two-years-to-a-million-in-real-estate-by-matthew-martinez, /blog/5-reasons-why-you-should-hire-a-professional-property-management-company, /blog/navigating-life-and-business-carlos-rovira-on-the-bizdad-podcast (+10 more)
+  - blog featured image; 16:9 feature, up to 1120px wide. Generic topic image, not a company property or staff photo.; pages: /blog/how-hiring-a-property-manager-can-essentially-pay-for-itself-a-guide-for-real-estate-investors, /blog/how-to-choose-the-right-property-management-company-in-south-florida, /blog/a-prosperous-start-preparing-your-rental-properties-for-success-in-the-new-year, /blog/the-power-of-technology-why-hiring-a-property-manager-with-robust-software-is-crucial-in-miami-and-s, /blog/out-of-state-real-estate-investing-property-management-systems-with-carlos-rovira-investor-financing, /blog/independence-chamber-of-commerce-member-of-the-week-alfredo-garcia-rovira-realty, /blog/meet-the-expert-property-management-insights-by-carlos-rovira-on-the-dje-podcast, /blog/what-qualifies-as-a-good-income-property, /blog/we-are-in-a-sellers-marketkind-of, /blog/recommended-reading-two-years-to-a-million-in-real-estate-by-matthew-martinez, /blog/5-reasons-why-you-should-hire-a-professional-property-management-company, /blog/navigating-life-and-business-carlos-rovira-on-the-bizdad-podcast (+11 more)
   - post body; content image, replaced PMW or stock artwork; pages: /blog/the-power-of-technology-why-hiring-a-property-manager-with-robust-software-is-crucial-in-miami-and-s, /blog/the-crucial-role-of-cap-rates-in-property-management-navigating-miamis-market-dynamics, /blog/the-power-of-superior-property-management-maximizing-cash-flow-in-miamis-low-cap-rate-market, /blog/out-of-state-real-estate-investing-property-management-systems-with-carlos-rovira-investor-financing, /blog/what-qualifies-as-a-good-income-property, /blog/three-benefits-of-hiring-a-property-management-company
   - why choose photo; About 16:10 beside the why-choose copy. Generic house, not a managed property.; pages: /
-  - page banner; Full-width header, about 240px tall, cover crop of a 16:9 image; pages: /about, /accounting, /agents, /amp-success, /coaching-and-consulting, /contact, /eviction, /maintenance, /maintenance-services, /marketing, /miami-beach-property-management, /miami-gardens-property-management (+23 more)
+  - page banner; Full-width header, about 240px tall, cover crop of a 16:9 image; pages: /about, /accounting, /agents, /amp-success, /blog, /coaching-and-consulting, /contact, /eviction, /maintenance, /maintenance-services, /marketing, /miami-beach-property-management (+24 more)
 
 ### `img/photos/keys.webp`
 - Prompt: Close-up of a metal house key and keyring on a light oak table, natural window light, no people, no text, no logos.
@@ -187,11 +193,10 @@ The live site used `rovira-logo_1.png` as the picture next to Vanessa Oviedo. Th
 - Prompt: Clipboard, black pen, and blank sheets of paper on a white desk, no readable words, no names, no logos, no people.
 - Depicts: Generic paperwork.
 - Alt text used: Clipboard and pen on a desk
-- Slots (27):
+- Slots (26):
   - body; content image, replaced PMW or stock artwork; pages: /blog, /blog, /blog
   - blog featured image; 16:9 feature, up to 1120px wide. Generic topic image, not a company property or staff photo.; pages: /blog/10-reasons-to-hire-a-professional-property-manager, /blog/florida-property-laws-key-compliance-tips-for-owners, /blog/boost-rental-income-with-creative-lease-incentives-in-miami, /blog/florida-property-laws-essential-compliance-tips-for-owners, /blog/boost-your-property-value-with-creative-lease-incentives, /blog/top-miami-lease-specials-with-expert-property-management, /blog/understanding-the-three-main-types-of-property-management, /blog/securing-your-investment-the-importance-of-a-strong-lease-agreement-for-property-managers-in-miami, /blog/the-crucial-role-of-cap-rates-in-property-management-navigating-miamis-market-dynamics, /blog/understanding-the-varied-types-of-commercial-lease-agreements-in-miami-and-south-florida, /blog/the-power-of-superior-property-management-maximizing-cash-flow-in-miamis-low-cap-rate-market, /blog/3-common-lease-violations-and-how-you-can-handle-them (+9 more)
   - post body; content image, replaced PMW or stock artwork; pages: /blog/understanding-the-varied-types-of-commercial-lease-agreements-in-miami-and-south-florida, /blog/3-common-lease-violations-and-how-you-can-handle-them
-  - page banner; Full-width header, about 240px tall, cover crop of a 16:9 image; pages: /blog
 
 ### `img/photos/apartment.webp`
 - Prompt: Daytime mid-rise apartment building with balconies and palm landscaping, no readable signs or address numbers, no logos, no text.
