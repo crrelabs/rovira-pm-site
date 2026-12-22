@@ -216,7 +216,18 @@
 			explore our listings, and discover a place where comfort, convenience, and long-lasting memories await you. Start your journey towards finding
 			the ideal Miami rental property today!
 		</p>
-<iframe class="buildium-rentals" loading="lazy" src="https://rovirapm.managebuilding.com/Resident/PublicPages/ApartmentSearch.aspx" title="Rovira Property Management rentals on Buildium"></iframe>
+<iframe id="rentengine-listings" class="rentengine-rentals" src="https://rentengine.io/listings?accounts=a7d5d555-bf06-4653-bc96-1dca0d178a78&amp;embed=true&amp;utm_source=website_widget" title="Rovira Property Management rental listings" style="width:100%;border:0;display:block;min-height:900px" loading="lazy"></iframe>
+<script>
+window.addEventListener("message", function (e) {
+  if (e.origin !== "https://rentengine.io") return;
+  if (e.data && e.data.type === "IFRAME_HEIGHT_UPDATE" && e.data.height) {
+    var el = document.getElementById("rentengine-listings");
+    if (!el) return;
+    el.style.height = Math.max(e.data.height, 600) + "px";
+    if (e.data.scrollToTop) el.scrollIntoView({ behavior: "smooth" });
+  }
+});
+</script>
 </div>
 </section>
 </main>

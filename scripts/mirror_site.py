@@ -17,7 +17,7 @@ MIRROR = Path("/tmp/mirror")
 ORIGIN = "https://www.rovirapropertymanagement.com"
 SKIP = {"/test", "/pw-test"}
 MAINT = "https://rovirapm.managebuilding.com/Resident/portal/requests/new/maintenance-request?fromDashboard=true"
-RENTALS = "https://rovirapm.managebuilding.com/Resident/PublicPages/ApartmentSearch.aspx"
+RENTALS = "https://rentengine.io/listings?accounts=a7d5d555-bf06-4653-bc96-1dca0d178a78&embed=true&utm_source=website_widget"
 
 OWNED = (
     ("carlos-rovira", "img/team/carlos-rovira.webp"),
@@ -227,11 +227,25 @@ def clean(html, path):
     widget = soup.select_one("[data-ion='listing-widget'], #nh-props")
     if widget and path == "/miami-homes-for-rent":
         frame = soup.new_tag("iframe")
-        frame["class"] = "buildium-rentals"
-        frame["title"] = "Rovira Property Management rentals on Buildium"
+        frame["id"] = "rentengine-listings"
+        frame["class"] = "rentengine-rentals"
+        frame["title"] = "Rovira Property Management rental listings"
         frame["src"] = RENTALS
+        frame["style"] = "width:100%;border:0;display:block;min-height:900px"
         frame["loading"] = "lazy"
+        script = soup.new_tag("script")
+        script.string = (
+            'window.addEventListener("message", function (e) {'
+            'if (e.origin !== "https://rentengine.io") return;'
+            'if (e.data && e.data.type === "IFRAME_HEIGHT_UPDATE" && e.data.height) {'
+            'var el = document.getElementById("rentengine-listings");'
+            "if (!el) return;"
+            'el.style.height = Math.max(e.data.height, 600) + "px";'
+            'if (e.data.scrollToTop) el.scrollIntoView({ behavior: "smooth" });'
+            "}});"
+        )
         widget.replace_with(frame)
+        frame.insert_after(script)
     # local runtime scripts
     body = soup.body
     if body:
@@ -291,7 +305,7 @@ def copy_assets():
     (OUT / "favicon.png").write_bytes((SRC_IMG / "favicon.png").read_bytes())
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     (OUT / "css" / "mirror.css").write_text(
-        ".buildium-rentals{width:100%;min-height:860px;border:0;background:#fff;}\n",
+        ".rentengine-rentals{width:100%;min-height:900px;border:0;display:block;background:#fff;}\n",
         encoding="utf-8",
     )
 

@@ -31,7 +31,7 @@ NOINDEX = {"/services-step-2", "/success", "/amp-success"}
 OWNER_PORTAL = "https://rovirapm.managebuilding.com/manager/public/authentication/login"
 RESIDENT_PORTAL = "https://rovirapm.managebuilding.com/resident/portal/login"
 APPLY_URL = "https://rovirapm.managebuilding.com/Resident/rental-application/new"
-RENTALS_URL = "https://rovirapm.managebuilding.com/Resident/PublicPages/ApartmentSearch.aspx"
+RENTALS_URL = "https://rentengine.io/listings?accounts=a7d5d555-bf06-4653-bc96-1dca0d178a78&embed=true&utm_source=website_widget"
 MAINT_URL = "https://rovirapm.managebuilding.com/Resident/portal/requests/new/maintenance-request?fromDashboard=true"
 
 SMS = (
