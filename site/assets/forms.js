@@ -1,0 +1,218 @@
+(function () {
+  var STATES = [
+    ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"],
+    ["CO", "Colorado"], ["CT", "Connecticut"], ["DE", "Delaware"], ["DC", "District of Columbia"],
+    ["FL", "Florida"], ["GA", "Georgia"], ["HI", "Hawaii"], ["ID", "Idaho"], ["IL", "Illinois"],
+    ["IN", "Indiana"], ["IA", "Iowa"], ["KS", "Kansas"], ["KY", "Kentucky"], ["LA", "Louisiana"],
+    ["ME", "Maine"], ["MD", "Maryland"], ["MA", "Massachusetts"], ["MI", "Michigan"], ["MN", "Minnesota"],
+    ["MS", "Mississippi"], ["MO", "Missouri"], ["MT", "Montana"], ["NE", "Nebraska"], ["NV", "Nevada"],
+    ["NH", "New Hampshire"], ["NJ", "New Jersey"], ["NM", "New Mexico"], ["NY", "New York"],
+    ["NC", "North Carolina"], ["ND", "North Dakota"], ["OH", "Ohio"], ["OK", "Oklahoma"], ["OR", "Oregon"],
+    ["PA", "Pennsylvania"], ["RI", "Rhode Island"], ["SC", "South Carolina"], ["SD", "South Dakota"],
+    ["TN", "Tennessee"], ["TX", "Texas"], ["UT", "Utah"], ["VT", "Vermont"], ["VA", "Virginia"],
+    ["WA", "Washington"], ["WV", "West Virginia"], ["WI", "Wisconsin"], ["WY", "Wyoming"]
+  ];
+
+  function siteRoot() {
+    var script = document.querySelector('script[src$="assets/forms.js"]');
+    if (!script) return "";
+    return script.getAttribute("src").replace(/assets\/forms\.js$/, "");
+  }
+
+  function formName(form) {
+    if (form.getAttribute("data-form-name")) return form.getAttribute("data-form-name");
+    var id = form.id || "";
+    if (id === "form__services") return "Owner Inquiry";
+    if (id === "form__contact") return "Contact";
+    if (id === "form__vendor") return "Vendor Contact";
+    if (id === "form__agent-referral") return "Agent Referral";
+    if (form.closest(".calc-form")) return "Mortgage Calculator";
+    return "Website Form";
+  }
+
+  function replyTo(form) {
+    var field = form.querySelector("[name='email'], [name='contactEmail'], [name='client-email']");
+    return field && field.value ? field.value.trim() : "";
+  }
+
+  function setStatus(form, kind, text) {
+    var note = form.querySelector(".form-status");
+    if (!note) {
+      note = document.createElement("p");
+      note.className = "form-status";
+      note.setAttribute("role", "status");
+      form.appendChild(note);
+    }
+    note.className = "form-status form-status--" + kind;
+    note.textContent = text;
+  }
+
+  function honeyFilled(form) {
+    var traps = form.querySelectorAll("[name='_honey'], [name='middle_name'], [name='company_website']");
+    for (var i = 0; i < traps.length; i++) {
+      if (traps[i].value) return true;
+    }
+    return false;
+  }
+
+  function payload(form) {
+    var data = {};
+    var fields = form.querySelectorAll("input, select, textarea");
+    for (var i = 0; i < fields.length; i++) {
+      var field = fields[i];
+      if (!field.name || field.disabled) continue;
+      if (field.type === "checkbox" || field.type === "radio") {
+        if (!field.checked) continue;
+      }
+      if (field.name === "g-recaptcha-response" || field.name === "middle_name" || field.name === "_form_loaded_at") continue;
+      if (Object.prototype.hasOwnProperty.call(data, field.name)) {
+        data[field.name] = data[field.name] + ", " + field.value;
+      } else {
+        data[field.name] = field.value;
+      }
+    }
+    data._honey = "";
+    data._subject = "Rovira PM Website Inquiry - " + formName(form);
+    data._template = "table";
+    var email = replyTo(form);
+    if (email) data._replyto = email;
+    data.page = window.location.href;
+    return data;
+  }
+
+  function submitForm(form) {
+    var endpoint = window.FORM_ENDPOINT || "";
+    var button = form.querySelector("[type='submit']");
+    if (button) button.disabled = true;
+    setStatus(form, "loading", "Sending your message...");
+    return fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload(form))
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (body) {
+        if (!response.ok || body.success === "false" || body.success === false) {
+          throw new Error(body.message || "The form could not be sent.");
+        }
+        return body;
+      });
+    }).then(function () {
+      setStatus(form, "success", "Thank you. Your message was sent.");
+      form.reset();
+      var success = form.getAttribute("data-success");
+      if (success) window.location.href = success;
+    }).catch(function () {
+      setStatus(form, "error", "Sorry, your message could not be sent. Please try again or call (786) 758-3100.");
+    }).then(function () {
+      if (button) button.disabled = false;
+    });
+  }
+
+  function bindLeadForm(form) {
+    if (form.getAttribute("data-bound") === "1") return;
+    form.setAttribute("data-bound", "1");
+    if (!form.querySelector("[name='_honey']")) {
+      var honey = document.createElement("input");
+      honey.type = "text";
+      honey.name = "_honey";
+      honey.tabIndex = -1;
+      honey.autocomplete = "off";
+      honey.setAttribute("aria-hidden", "true");
+      honey.className = "form-honey";
+      form.appendChild(honey);
+    }
+    form.addEventListener("submit", function (event) {
+      if (form.querySelector("[name='q']") && !form.querySelector("[name='email'], [name='contactEmail']")) return;
+      event.preventDefault();
+      if (honeyFilled(form)) return;
+      if (form.getAttribute("data-analysis-step") === "1") {
+        var address = form.querySelector("[name='propertyAddress']");
+        var next = siteRoot() + "services-step-2/?propertyAddress=" + encodeURIComponent(address.value.trim());
+        window.location.href = next;
+        return;
+      }
+      if (form.closest(".calc-form") && typeof window.cmdCalc_Click === "function") {
+        window.cmdCalc_Click(form);
+      }
+      submitForm(form);
+    });
+  }
+
+  function optionList(values) {
+    return values.map(function (value) {
+      return '<option value="' + value + '">' + value + "</option>";
+    }).join("");
+  }
+
+  function injectStepOne() {
+    document.querySelectorAll(".amp__form[data-step='1']").forEach(function (slot) {
+      if (slot.querySelector("form")) return;
+      var placeholder = slot.getAttribute("data-placeholder") || "Enter Your Rental Property Address For A Free Rental Analysis*";
+      slot.innerHTML =
+        '<form class="analysis-step-1" data-rovira-form="1" data-analysis-step="1" data-form-name="Free Rental Analysis" method="get">' +
+        '<label class="visually-hidden" for="analysis-address">Property Address</label>' +
+        '<input id="analysis-address" name="propertyAddress" required placeholder="' + placeholder.replace(/"/g, "&quot;") + '">' +
+        '<button class="btn" type="submit">Free Rental Analysis</button>' +
+        "</form>";
+    });
+  }
+
+  function injectStepTwo() {
+    var slot = document.querySelector(".amp-step-2__form [data-step='2'], .amp-step-2__form");
+    if (!slot || slot.querySelector("form")) return;
+    var address = new URLSearchParams(window.location.search).get("propertyAddress") || "";
+    var label = document.querySelector(".ion-amp-lead-address");
+    if (label && address) label.textContent = address;
+    var beds = [];
+    for (var b = 1; b <= 10; b++) beds.push(String(b));
+    var baths = [];
+    for (var h = 2; h <= 20; h++) baths.push(String(h / 2));
+    var states = STATES.map(function (pair) {
+      return '<option value="' + pair[0] + '">' + pair[1] + "</option>";
+    }).join("");
+    var host = document.querySelector(".amp-step-2__form");
+    if (!host) return;
+    host.innerHTML =
+      '<form class="ion-form analysis-step-2" data-rovira-form="1" data-form-name="Free Rental Analysis" data-success="' + siteRoot() + 'amp-success/" method="post">' +
+      "<h3>Property Information</h3>" +
+      '<div class="ion-form-group"><label for="analysis-propertyAddress">Property Address *</label><input class="ion-form-control" id="analysis-propertyAddress" name="propertyAddress" required value="' + address.replace(/"/g, "&quot;") + '"></div>' +
+      '<div class="ion-form-group"><label for="analysis-beds">Beds *</label><select class="ion-form-control" id="analysis-beds" name="beds" required><option value="">Select</option>' + optionList(beds) + "</select></div>" +
+      '<div class="ion-form-group"><label for="analysis-baths">Baths *</label><select class="ion-form-control" id="analysis-baths" name="baths" required><option value="">Select</option>' + optionList(baths) + "</select></div>" +
+      '<div class="ion-form-group"><label for="analysis-propertyType">Property Type *</label><select class="ion-form-control" id="analysis-propertyType" name="propertyType" required><option value="">Select</option><option value="Single Family">Single Family Home</option><option value="Multi-Family">Multi-Family</option></select></div>' +
+      '<div class="ion-form-group"><label for="analysis-area">Square Feet *</label><input class="ion-form-control" id="analysis-area" name="area" required></div>' +
+      "<h3>Contact Information</h3>" +
+      '<div class="ion-form-group"><label for="analysis-contactName">Name *</label><input class="ion-form-control" id="analysis-contactName" name="contactName" required></div>' +
+      '<div class="ion-form-group"><label for="analysis-contactEmail">Email *</label><input class="ion-form-control" id="analysis-contactEmail" name="contactEmail" type="email" required></div>' +
+      '<div class="ion-form-group"><label for="analysis-contactPhone">Phone *</label><input class="ion-form-control" id="analysis-contactPhone" name="contactPhone" type="tel" required></div>' +
+      '<div class="ion-form-group"><label for="analysis-comments">Comments</label><textarea class="ion-form-control" id="analysis-comments" name="comments"></textarea></div>' +
+      "<h3>Mailing Address</h3>" +
+      '<div class="ion-form-group"><label for="analysis-contactAddress">Address *</label><input class="ion-form-control" id="analysis-contactAddress" name="contactAddress" required></div>' +
+      '<div class="ion-form-group"><label for="analysis-contactAddress2">Unit/Suite/Apt #</label><input class="ion-form-control" id="analysis-contactAddress2" name="contactAddress2"></div>' +
+      '<div class="ion-form-group"><label for="analysis-contactCity">City *</label><input class="ion-form-control" id="analysis-contactCity" name="contactCity" required></div>' +
+      '<div class="ion-form-group"><label for="analysis-contactStateID">State *</label><select class="ion-form-control" id="analysis-contactStateID" name="contactStateID" required><option value="">State*</option>' + states + "</select></div>" +
+      '<div class="ion-form-group"><label for="analysis-contactPostalCode">Zip Code *</label><input class="ion-form-control" id="analysis-contactPostalCode" name="contactPostalCode" required></div>' +
+      '<button class="btn" type="submit">Submit</button>' +
+      "</form>";
+  }
+
+  function bindSearch() {
+    document.querySelectorAll("form").forEach(function (form) {
+      var query = form.querySelector("[name='q']");
+      if (!query || form.querySelector("[name='email']")) return;
+      form.removeAttribute("data-rovira-form");
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var needle = query.value.trim().toLowerCase();
+        document.querySelectorAll("article.blog-post").forEach(function (post) {
+          var text = post.textContent.toLowerCase();
+          post.style.display = !needle || text.indexOf(needle) !== -1 ? "" : "none";
+        });
+      });
+    });
+  }
+
+  injectStepOne();
+  injectStepTwo();
+  bindSearch();
+  document.querySelectorAll("form[data-rovira-form]").forEach(bindLeadForm);
+})();
