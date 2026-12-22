@@ -1,8 +1,8 @@
 # Rovira Property Management
 
-Static rebuild of [rovirapropertymanagement.com](https://www.rovirapropertymanagement.com) so the site can leave Property Manager Websites (PMW). The published files are in `site/`. Internal links are relative, so the same files work at `https://crrelabs.github.io/rovira-pm-site/` and, later, on the real domain.
+Static rebuild of [rovirapropertymanagement.com](https://www.rovirapropertymanagement.com) so the site can be self-hosted. The published files are in `site/`. Internal links are relative, so the same files work at `https://crrelabs.github.io/rovira-pm-site/` and, later, on the real domain.
 
-There is no `CNAME` file. DNS is unchanged.
+`site/CNAME` is set to `www.rovirapropertymanagement.com` so GitHub Pages keeps the custom domain on each deploy.
 
 ## Preview
 
@@ -27,38 +27,38 @@ pip install beautifulsoup4 lxml pillow playwright
 python3 scripts/mirror_site.py
 ```
 
-`scripts/mirror_site.py` renders each live page, keeps the live HTML structure and the live stylesheets (`styles.css`, Bootstrap, and the layout CSS those pages depend on), and rewrites links so they work under the GitHub Pages subpath. It removes PMW form posts, call tracking, and `ion-app` scripts. Stock photos are replaced with the local files in `src/img/`.
+`scripts/mirror_site.py` renders each live page, keeps the live HTML structure and the live stylesheets (`styles.css`, Bootstrap, and the layout CSS those pages depend on), and rewrites links so they work under the GitHub Pages subpath. It removes hosted form posts, call tracking, and `ion-app` scripts. Stock photos are replaced with the local files in `src/img/`.
 
 ## What moved
 
 | Area | What the rebuild does |
 | --- | --- |
 | Pages and posts | Static HTML. Same public paths. Titles, meta descriptions, and H1s kept. |
-| Rentals | Live page is a PMW listing widget (`feedID=2`, RentEngine), not a Buildium embed. The new page links to and iframes Buildium's public rental search. |
+| Rentals | The listings page keeps the RentEngine iframe. |
 | Owner portal, tenant portal, Pay Rent, Apply | Still Buildium: `rovirapm.managebuilding.com`. |
 | Maintenance | Residential and commercial requests both go to the Buildium resident maintenance form. Property Meld is not linked. |
-| Forms | Same fields as the live PMW forms. They post to `FORM_ENDPOINT` in `src/config.js` (copied to `site/assets/config.js`), currently `https://formsubmit.co/ajax/carlos@rovirapm.com`. Each submission includes `_honey`, `_subject`, `_template`, and `_replyto`. |
+| Forms | Same fields as the live forms. They post to `FORM_ENDPOINT` in `src/config.js` (copied to `site/assets/config.js`), currently `https://formsubmit.co/ajax/carlos@rovirapm.com`. Each submission includes `_honey`, `_subject`, `_template`, and `_replyto`. |
 | Analytics | GA4 measurement ID `G-8JF20CE9X1` is loaded on each page. |
-| Call tracking | The PMW "the-onyx" number swap is not reproduced. The published number `(888) 669-0096` is used. |
+| Call tracking | The live "the-onyx" number swap is not reproduced. The published number `(786) 758-3100` is used. |
 | Maps | Keyless Google Maps embed and a search link on the contact page. No Maps API key. |
 | Office hours | Not shown on the live site (they exist only in an HTML comment next to a sample phone number), so they are not in the schema. |
 | `/test`, `/pw-test` | Left out. |
 | `/index` | Redirects to `/`. |
 | `/success`, `/amp-success`, `/services-step-2` | Kept for the form flow, `noindex`, and omitted from the sitemap, matching the old `robots.txt`. |
 | `/quickbooks-terms`, `/quickbooks-privacy`, `/quickbooks-disconnected` | Kept at the same paths with the same text. |
-| `/miami-homes-for-sale` | Linked from the mortgage calculator on the live site and returns 404 there. The link is unchanged. No page was invented. |
+| `/miami-homes-for-sale`, `/sellers`, `/buyers`, `/closing`, `/choosing-an-agent`, `/starting-your-search`, `/inspections-and-appraisals` | These live URLs 404. Internal links now go to the closest live pages, and each old path serves a noindex redirect so the URL itself does not 404. |
 | `/our-team` | Uses the real team from `/about`: Carlos Rovira, Isabel Rovira, Jennifer Lawson, Joclynn Feito, Vanessa Oviedo (logo mark; the live About page has no bio), and Cecelia Columbro, with the titles and bios published there. |
 
-134 URLs are in `sitemap.xml` (99 posts and 35 other public pages). 137 HTML pages are generated, plus the `/index` redirect and `404.html`. Nothing in the sitemap failed to download.
+135 URLs are in `sitemap.xml`. Redirect aliases, `/index`, `/success`, `/amp-success`, `/services-step-2`, and `404.html` stay out of the sitemap.
 
-Old in-content links that PMW already redirects or that 404 were pointed at the current page: `/team/about-us` to `/about`, `/services/property-management` to `/miami-property-management`, `/services/leasing-services` to `/marketing`, `/services/coaching-and-consulting-services` to `/coaching-and-consulting`, and old `/blog/{uuid}/slug` links to `/blog/slug` when that post exists.
+Old in-content links that already redirect or that 404 were pointed at the current page: `/team/about-us` to `/about`, `/services/property-management` to `/miami-property-management`, `/services/leasing-services` to `/marketing`, `/services/coaching-and-consulting-services` to `/coaching-and-consulting`, and old `/blog/{uuid}/slug` links to `/blog/slug` when that post exists.
 
 ## Before DNS cutover
 
 1. To change the inbox, edit `FORM_ENDPOINT` in `src/config.js` and copy it to `site/assets/config.js`.
 2. GA4 is already set to `G-8JF20CE9X1`. Call tracking, if you still want it, is a separate setup.
 3. Supply any property or team photos you want swapped in. See `IMAGES.md`. Vanessa Oviedo has no portrait on the live About page, so her photo is the company mark.
-4. Only after Carlos approves the domain change, point DNS at the host. Do not add a `CNAME` file until then.
+4. `site/CNAME` already contains `www.rovirapropertymanagement.com`. Point DNS at the host only after Carlos approves the domain change.
 
 ## Forms
 
@@ -140,7 +140,7 @@ On pricing and service heroes. GET to `/services-step-2` with `propertyAddress`.
 
 ### `analysis-2` — Free rental analysis step 2
 
-`/services-step-2` (noindex). Success path `/amp-success`. This replaces the PMW AMP widget. Beds are 1–10. Baths are 1–10 in half steps. Property Type is Single Family Home (`Single Family`) or Multi-Family (`Multi-Family`).
+`/services-step-2` (noindex). Success path `/amp-success`. This replaces the hosted analysis widget. Beds are 1–10. Baths are 1–10 in half steps. Property Type is Single Family Home (`Single Family`) or Multi-Family (`Multi-Family`).
 
 | Field | Name | Required |
 | --- | --- | --- |
