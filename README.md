@@ -37,8 +37,8 @@ python3 scripts/mirror_site.py
 | Rentals | Live page is a PMW listing widget (`feedID=2`, RentEngine), not a Buildium embed. The new page links to and iframes Buildium's public rental search. |
 | Owner portal, tenant portal, Pay Rent, Apply | Still Buildium: `rovirapm.managebuilding.com`. |
 | Maintenance | Residential and commercial requests both go to the Buildium resident maintenance form. Property Meld is not linked. |
-| Forms | Same fields as the live PMW forms. They post to `FORM_ENDPOINT` in `src/config.js` (copied to `site/assets/config.js`). A honeypot field is `company_website`. Nothing is sent while the endpoint is the example.com placeholder. |
-| Analytics | The placeholder tag `G-XXXXXXXXXX` and the old GTM container are not loaded. A commented GA4 slot is in each page. |
+| Forms | Same fields as the live PMW forms. They post to `FORM_ENDPOINT` in `src/config.js` (copied to `site/assets/config.js`), currently `https://formsubmit.co/ajax/carlos@rovirapm.com`. Each submission includes `_honey`, `_subject`, `_template`, and `_replyto`. |
+| Analytics | GA4 measurement ID `G-8JF20CE9X1` is loaded on each page. |
 | Call tracking | The PMW "the-onyx" number swap is not reproduced. The published number `(888) 669-0096` is used. |
 | Maps | Keyless Google Maps embed and a search link on the contact page. No Maps API key. |
 | Office hours | Not shown on the live site (they exist only in an HTML comment next to a sample phone number), so they are not in the schema. |
@@ -55,8 +55,8 @@ Old in-content links that PMW already redirects or that 404 were pointed at the 
 
 ## Before DNS cutover
 
-1. Replace `FORM_ENDPOINT` in `src/config.js` and rebuild, or edit `site/assets/config.js`.
-2. Uncomment the GA4 snippet and set the real measurement ID. Call tracking, if you still want it, is a separate setup.
+1. To change the inbox, edit `FORM_ENDPOINT` in `src/config.js` and copy it to `site/assets/config.js`.
+2. GA4 is already set to `G-8JF20CE9X1`. Call tracking, if you still want it, is a separate setup.
 3. Supply any property or team photos you want swapped in. See `IMAGES.md`. Vanessa Oviedo has no portrait on the live About page, so her photo is the company mark.
 4. Only after Carlos approves the domain change, point DNS at the host. Do not add a `CNAME` file until then.
 

@@ -311,7 +311,7 @@ FORMS_JS = r"""
           note.className = "form-status";
           form.appendChild(note);
         }
-        note.textContent = "This form is not connected yet. It will post to FORM_ENDPOINT once that placeholder is replaced. Nothing was sent.";
+        note.textContent = "The form endpoint is not configured.";
         return;
       }
       fetch(endpoint, { method: "POST", body: new FormData(form) }).catch(function () {});

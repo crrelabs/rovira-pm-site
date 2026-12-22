@@ -1,5 +1,14 @@
 .buildium-rentals{width:100%;min-height:860px;border:0;background:#fff;}
 .form-status{margin-top:12px;}
+.form-status--loading{color:#450d10;}
+.form-status--success{color:#1d6b32;}
+.form-status--error{color:#7a191c;}
+.form-honey{position:absolute;left:-9999px;height:0;overflow:hidden;}
+.analysis-step-1{display:flex;gap:8px;align-items:stretch;justify-content:center;flex-wrap:wrap;}
+.analysis-step-1 input{flex:1 1 280px;min-height:48px;padding:10px 14px;border:0;}
+.analysis-step-2 .ion-form-group{margin-bottom:12px;}
+.analysis-step-2 label{display:block;margin-bottom:4px;}
+.analysis-step-2 input,.analysis-step-2 select,.analysis-step-2 textarea{width:100%;}
 @media (max-width: 991px) {
   #home-banner { background-position: 68% center; }
 }
