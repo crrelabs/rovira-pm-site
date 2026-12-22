@@ -9,6 +9,24 @@
 .analysis-step-2 .ion-form-group{margin-bottom:12px;}
 .analysis-step-2 label{display:block;margin-bottom:4px;}
 .analysis-step-2 input,.analysis-step-2 select,.analysis-step-2 textarea{width:100%;}
+.lazyload, .lazyloading { opacity: 1 !important; }
+@media (min-width: 992px) {
+  [data-animation]:not(.animated):not(.animated-fast):not(.animated-slow),
+  [data-stagger]:not(.visible) {
+    opacity: 1 !important;
+    animation-play-state: running;
+  }
+}
+.review-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; text-align: left; }
+.review-card { background: #000; color: #fff; border-radius: 20px; padding: 28px 26px 22px; }
+.review-stars { display: flex; gap: 4px; margin-bottom: 16px; }
+.review-star { width: 18px; height: 18px; }
+.review-card__quote p { color: #fff; font-size: 16px; line-height: 1.55; margin: 0 0 12px; }
+.review-card__author { color: #fff; text-align: right; margin: 8px 0 0; }
+.video-wrapper iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; background: #000; }
+@media (max-width: 767px) {
+  .review-grid { grid-template-columns: 1fr; }
+}
 @media (max-width: 991px) {
   #home-banner { background-position: 68% center; }
 }
