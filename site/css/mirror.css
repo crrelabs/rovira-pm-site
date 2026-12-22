@@ -1,0 +1,5 @@
+.buildium-rentals{width:100%;min-height:860px;border:0;background:#fff;}
+.form-status{margin-top:12px;}
+@media (max-width: 991px) {
+  #home-banner { background-position: 68% center; }
+}

@@ -23,11 +23,11 @@ Then open `http://127.0.0.1:8765/`.
 ## Rebuild
 
 ```bash
-pip install beautifulsoup4 lxml pillow
-python3 scripts/build_site.py
+pip install beautifulsoup4 lxml pillow playwright
+python3 scripts/mirror_site.py
 ```
 
-The script reads the live sitemap and pages. It does not copy PMW stock art. Owned photos already live in `src/img/`.
+`scripts/mirror_site.py` renders each live page, keeps the live HTML structure and the live stylesheets (`styles.css`, Bootstrap, and the layout CSS those pages depend on), and rewrites links so they work under the GitHub Pages subpath. It removes PMW form posts, call tracking, and `ion-app` scripts. Stock photos are replaced with the local files in `src/img/`.
 
 ## What moved
 
