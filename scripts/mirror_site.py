@@ -239,6 +239,12 @@ def clean(html, path):
             script = soup.new_tag("script", src=prefix_for(path) + src)
             body.append(script)
     html_out = str(soup)
+    html_out = re.sub(
+        r'Property Manager Website powered by\s*<a href="https?://(?:www\.)?propertymanagerwebsites\.com/?">PMW</a>',
+        'Website by <a href="https://crrelabs.com/">CRRE Labs LLC</a>',
+        html_out,
+        flags=re.I,
+    )
     html_out = html_out.replace("(888) 669-0096", "(786) 758-3100").replace("888-669-0096", "786-758-3100")
     html_out = html_out.replace("tel:+18886690096", "tel:+17867583100").replace("tel:+1-888-669-0096", "tel:+1-786-758-3100")
     return strip_emoji(html_out)
