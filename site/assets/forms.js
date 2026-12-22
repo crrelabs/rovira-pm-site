@@ -23,11 +23,38 @@
     if (form.getAttribute("data-form-name")) return form.getAttribute("data-form-name");
     var id = form.id || "";
     if (id === "form__services") return "Owner Inquiry";
-    if (id === "form__contact") return "Contact";
+    if (id === "form__contact") {
+      return /\/owners\/?$/.test(window.location.pathname) ? "Owners Contact" : "Renter Contact";
+    }
     if (id === "form__vendor") return "Vendor Contact";
     if (id === "form__agent-referral") return "Agent Referral";
-    if (form.closest(".calc-form")) return "Mortgage Calculator";
+    if (form.closest(".calc-form") || (form.getAttribute("data-name") === "mortgage-calculator")) return "Mortgage Calculator";
+    if (form.getAttribute("data-analysis-step") || form.classList.contains("analysis-step-1") || form.classList.contains("analysis-step-2")) {
+      return "Free Rental Analysis";
+    }
+    if (form.querySelector("[name='q']") && !form.querySelector("[name='email'], [name='contactEmail']")) return "Blog Search";
     return "Website Form";
+  }
+
+  function formSubject(form) {
+    return "Rovira PM Website Inquiry - " + formName(form);
+  }
+
+  function track(eventName, params) {
+    if (typeof window.gtag === "function") {
+      window.gtag("event", eventName, params);
+    }
+  }
+
+  function linkText(link) {
+    return (link.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function linkLocation(link) {
+    if (link.closest("header, .launch-menu")) return "header";
+    if (link.closest("footer")) return "footer";
+    if (link.closest("nav")) return "nav";
+    return "body";
   }
 
   function replyTo(form) {
@@ -72,7 +99,7 @@
       }
     }
     data._honey = "";
-    data._subject = "Rovira PM Website Inquiry - " + formName(form);
+    data._subject = formSubject(form);
     data._template = "table";
     var email = replyTo(form);
     if (email) data._replyto = email;
@@ -83,6 +110,8 @@
   function submitForm(form) {
     var endpoint = window.FORM_ENDPOINT || "";
     var button = form.querySelector("[type='submit']");
+    var name = formName(form);
+    var subject = formSubject(form);
     if (button) button.disabled = true;
     setStatus(form, "loading", "Sending your message...");
     return fetch(endpoint, {
@@ -97,6 +126,12 @@
         return body;
       });
     }).then(function () {
+      track("generate_lead", {
+        lead_source: "form_submit",
+        form_name: name,
+        form_subject: subject,
+        page_path: window.location.pathname
+      });
       setStatus(form, "success", "Thank you. Your message was sent.");
       form.reset();
       var success = form.getAttribute("data-success");
@@ -111,6 +146,9 @@
   function bindLeadForm(form) {
     if (form.getAttribute("data-bound") === "1") return;
     form.setAttribute("data-bound", "1");
+    if (!form.getAttribute("data-form-name")) {
+      form.setAttribute("data-form-name", formName(form));
+    }
     if (!form.querySelector("[name='_honey']")) {
       var honey = document.createElement("input");
       honey.type = "text";
@@ -200,6 +238,7 @@
       var query = form.querySelector("[name='q']");
       if (!query || form.querySelector("[name='email']")) return;
       form.removeAttribute("data-rovira-form");
+      form.setAttribute("data-form-name", "Blog Search");
       form.addEventListener("submit", function (event) {
         event.preventDefault();
         var needle = query.value.trim().toLowerCase();
@@ -211,8 +250,69 @@
     });
   }
 
+  function leadCtaType(href) {
+    var lower = href.toLowerCase();
+    if (lower.indexOf("sms:") === 0) return "sms";
+    if (lower.indexOf("calendly.com") !== -1) return "scheduling";
+    if (lower.indexOf("managebuilding.com") !== -1 && lower.indexOf("rental-application") !== -1) return "";
+    if (lower.indexOf("managebuilding.com/manager/") !== -1) return "owner_portal";
+    if (lower.indexOf("managebuilding.com/resident/") !== -1) return "resident_portal";
+    if (lower.indexOf("rentengine.io") !== -1) return "rentengine";
+    return "";
+  }
+
+  function bindLeadClicks() {
+    document.addEventListener("click", function (event) {
+      var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+      if (!link) return;
+      var href = link.getAttribute("href") || "";
+      if (!href) return;
+      var text = linkText(link);
+      var path = window.location.pathname;
+      if (/^tel:/i.test(href)) {
+        track("click_to_call", {
+          lead_source: "phone_call",
+          phone_number: href.replace(/^tel:/i, ""),
+          link_text: text,
+          link_location: linkLocation(link),
+          page_path: path
+        });
+        return;
+      }
+      if (/^mailto:/i.test(href)) {
+        track("email_click", {
+          lead_source: "email",
+          email_address: href.replace(/^mailto:/i, ""),
+          link_text: text,
+          link_location: linkLocation(link),
+          page_path: path
+        });
+        return;
+      }
+      if (/managebuilding\.com/i.test(href) && /rental-application/i.test(href)) {
+        track("apply_online_click", {
+          lead_source: "rental_application",
+          link_url: href,
+          link_text: text,
+          page_path: path
+        });
+        return;
+      }
+      var source = leadCtaType(href);
+      if (source) {
+        track("lead_cta_click", {
+          lead_source: source,
+          link_url: href,
+          link_text: text,
+          page_path: path
+        });
+      }
+    });
+  }
+
   injectStepOne();
   injectStepTwo();
   bindSearch();
   document.querySelectorAll("form[data-rovira-form]").forEach(bindLeadForm);
+  bindLeadClicks();
 })();

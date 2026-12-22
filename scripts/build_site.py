@@ -6,6 +6,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -15,6 +16,9 @@ from urllib.parse import unquote, urlparse
 
 from bs4 import BeautifulSoup, Comment
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from launch_fixes import apply_launch_fixes
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -425,6 +429,13 @@ ALIASES = {
     "/services/leasing-services": "/marketing",
     "/services/coaching-and-consulting-services": "/coaching-and-consulting",
     "/team/about-us": "/about",
+    "/sellers": "/owners",
+    "/buyers": "/blog/what-should-first-time-buyers-look-for-in-miami-investment-properties",
+    "/closing": "/contact",
+    "/miami-homes-for-sale": "/contact",
+    "/choosing-an-agent": "/agents",
+    "/starting-your-search": "/miami-homes-for-rent",
+    "/inspections-and-appraisals": "/contact",
 }
 
 
@@ -1530,7 +1541,7 @@ def render_mortgage(page):
       <input id="mc-payments" name="payments" readonly>
       <label for="mc-pmt">Monthly Payment</label>
       <input id="mc-pmt" name="pmt" readonly>
-      <p><a href="{esc(site_href(page['path'], '/miami-homes-for-sale'))}">Search Homes for Sale</a></p>
+      <p><a href="{esc(site_href(page['path'], '/contact'))}">Search Homes for Sale</a></p>
       <p><button class="btn light" type="button" data-restart>Restart Calculator</button></p>
     </div>
     <p class="form-status" role="status"></p>
@@ -1919,6 +1930,7 @@ def main():
     (OUT / "404.html").write_text(not_found, encoding="utf-8")
 
     write_sitemap(pages)
+    apply_launch_fixes(OUT)
     counts = write_images_md(pages)
 
     problems = []

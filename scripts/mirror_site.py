@@ -4,11 +4,15 @@
 import os
 import re
 import shutil
+import sys
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from bs4 import BeautifulSoup, Comment
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from launch_fixes import DEAD_LINKS, apply_launch_fixes, rewrite_html
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "site"
@@ -83,6 +87,8 @@ def map_image(src, page):
             return prefix_for(page) + key
     if "logo" in name:
         return prefix_for(page) + "img/logo.webp"
+    if "social-sharing" in name or "social-sharing" in low:
+        return prefix_for(page) + "img/og.webp"
     key = category(f"{page} {raw}")
     return prefix_for(page) + key
 
@@ -112,6 +118,8 @@ def rewrite_url(url, page):
         return local_href(page, "/")
     if clean in ("/", "/index"):
         return local_href(page, "/") + frag
+    if clean in DEAD_LINKS:
+        return local_href(page, DEAD_LINKS[clean]) + frag
     return local_href(page, clean) + frag
 
 
@@ -207,6 +215,11 @@ def clean(html, path):
                 del tag["srcset"]
             if tag.has_attr("data-src"):
                 del tag["data-src"]
+        if tag.name == "object" and tag.get("data"):
+            data = tag["data"]
+            if "social-sharing" in data or data.startswith("/images/") or data.startswith("/img/"):
+                tag["data"] = map_image(data, path)
+                tag["type"] = "image/webp"
         if tag.name == "iframe":
             src = tag.get("src") or ""
             if "key=" in src or "maps.googleapis.com" in src:
@@ -261,6 +274,7 @@ def clean(html, path):
     )
     html_out = html_out.replace("(888) 669-0096", "(786) 758-3100").replace("888-669-0096", "786-758-3100")
     html_out = html_out.replace("tel:+18886690096", "tel:+17867583100").replace("tel:+1-888-669-0096", "tel:+1-786-758-3100")
+    html_out = rewrite_html(html_out, path)
     return strip_emoji(html_out)
 
 
@@ -301,7 +315,11 @@ def copy_assets():
     for name in ("jquery.min.js", "bootstrap.bundle.min.js", "master-v3.js"):
         shutil.copy(MIRROR / "js" / name, OUT / "js" / name)
     shutil.copy(ROOT / "src" / "config.js", OUT / "assets" / "config.js")
-    (OUT / "assets" / "forms.js").write_text(FORMS_JS, encoding="utf-8")
+    forms_src = ROOT / "src" / "forms.js"
+    if forms_src.exists():
+        shutil.copy(forms_src, OUT / "assets" / "forms.js")
+    else:
+        (OUT / "assets" / "forms.js").write_text(FORMS_JS, encoding="utf-8")
     (OUT / "favicon.png").write_bytes((SRC_IMG / "favicon.png").read_bytes())
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     (OUT / "css" / "mirror.css").write_text(
@@ -379,6 +397,7 @@ def main():
         f'<body><p><a href="../">Rovira Property Management</a></p></body></html>',
         encoding="utf-8",
     )
+    apply_launch_fixes(OUT)
     print("wrote", len(cleaned), "pages")
 
 
