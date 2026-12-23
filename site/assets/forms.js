@@ -57,6 +57,42 @@
     return "body";
   }
 
+  /* CRM (Zapier email parsers): Carlos stays the primary FormSubmit recipient;
+     the matching parser address is added as a CC for mapped lead forms. */
+  var ZAPIER_CC = {
+    "Free Rental Analysis": "rovirafreeanalysis@robot.zapier.com",
+    "Owner Inquiry": "roviracontactlead@robot.zapier.com",
+    "Owners Contact": "roviracontactlead@robot.zapier.com",
+    "Vendor Contact": "roviravendor@robot.zapier.com"
+  };
+
+  function zapierCc(form) {
+    var name = formName(form);
+    /* The Orlando /owners/ "Have a Question?" form is labelled Renter Inquiry but is the owners-page contact form. */
+    if (/\/owners\/?$/.test(window.location.pathname) && form.id === "form__contact") {
+      return ZAPIER_CC["Owners Contact"];
+    }
+    /* If a form offers an "Interested in Property Management" choice, only CC owner leads that picked it. */
+    var interest = form.querySelectorAll("[name='inquiry-type'], [name='interest'], [name='interested-in']");
+    var hasPmOption = false;
+    var pickedPm = false;
+    for (var i = 0; i < interest.length; i++) {
+      var field = interest[i];
+      var options = field.tagName === "SELECT" ? field.options : [field];
+      for (var j = 0; j < options.length; j++) {
+        if (/interested in property management/i.test(options[j].value || options[j].text || "")) {
+          hasPmOption = true;
+          var chosen = field.tagName === "SELECT" ? options[j].selected : options[j].checked;
+          if (chosen) pickedPm = true;
+        }
+      }
+    }
+    if (hasPmOption && name !== "Vendor Contact" && name !== "Free Rental Analysis") {
+      return pickedPm ? ZAPIER_CC["Owner Inquiry"] : "";
+    }
+    return ZAPIER_CC[name] || "";
+  }
+
   function replyTo(form) {
     var field = form.querySelector("[name='email'], [name='contactEmail'], [name='client-email']");
     return field && field.value ? field.value.trim() : "";
@@ -101,6 +137,8 @@
     data._honey = "";
     data._subject = formSubject(form);
     data._template = "table";
+    var cc = zapierCc(form);
+    if (cc) data._cc = cc;
     var email = replyTo(form);
     if (email) data._replyto = email;
     data.page = window.location.href;
