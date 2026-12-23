@@ -142,6 +142,8 @@
     var email = replyTo(form);
     if (email) data._replyto = email;
     data.page = window.location.href;
+    /* FormSubmit ties activation to the page URL it sees; always report the one activated URL so no page asks for activation again. The real page stays in "page". */
+    data._url = "https://crrelabs.github.io/rovira-pm-site/contact/";
     return data;
   }
 
