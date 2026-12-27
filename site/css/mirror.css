@@ -30,3 +30,59 @@
 @media (max-width: 991px) {
   #home-banner { background-position: 68% center; }
 }
+.vendor-pro-notice {
+  margin: 0 0 18px;
+  padding: 14px 16px 12px;
+  background: var(--pale-rose, #eed9da);
+  border-left: 4px solid var(--primary, #7a191c);
+  border-radius: 12px;
+  color: var(--secondary, #450d10);
+}
+.form-swap .vendor-pro-notice__title,
+.vendor-pro-notice__title {
+  margin: 0 0 6px;
+  font-family: var(--secondary-font, "Nunito", sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary, #7a191c);
+}
+.form-swap .vendor-pro-notice p,
+.vendor-pro-notice p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: inherit;
+}
+.form-swap .vendor-pro-notice .vendor-pro-notice__title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--primary, #7a191c);
+}
+.form-swap .vendor-pro-notice a,
+.vendor-pro-notice a {
+  color: var(--primary, #7a191c) !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.form-swap .vendor-pro-notice a:hover,
+.form-swap .vendor-pro-notice a:focus-visible,
+.vendor-pro-notice a:hover,
+.vendor-pro-notice a:focus-visible {
+  color: var(--secondary, #450d10) !important;
+}
+@media (max-width: 599px) {
+  .vendor-pro-notice {
+    padding: 12px 14px 10px;
+    border-radius: 10px;
+  }
+  .form-swap .vendor-pro-notice p,
+  .form-swap .vendor-pro-notice__title,
+  .vendor-pro-notice p,
+  .vendor-pro-notice__title {
+    font-size: 14px;
+  }
+}

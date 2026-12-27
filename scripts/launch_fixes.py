@@ -195,6 +195,23 @@ def ensure_tracking(html, page):
     return html
 
 
+VENDOR_NOTICE = (
+    '<aside class="vendor-pro-notice" role="note">'
+    '<p class="vendor-pro-notice__title">Vendor notice</p>'
+    "<p>Rovira Property Management only works with Pro members of "
+    '<a href="https://hireanypro.com/" rel="noopener noreferrer" target="_blank">HireAnyPro</a>. '
+    "Please review this before you submit a vendor inquiry.</p>"
+    "</aside>"
+)
+VENDOR_PANEL = 'id="vendor-contact-form" role="tabpanel">'
+
+
+def stamp_vendor_notice(html):
+    if VENDOR_PANEL not in html or "vendor-pro-notice" in html:
+        return html
+    return html.replace(VENDOR_PANEL, VENDOR_PANEL + VENDOR_NOTICE, 1)
+
+
 def rewrite_html(html, page):
     html = html.replace(PREVIEW_IMAGE, LIVE_IMAGE)
     if 'data="/images/social-sharing.jpg"' in html:
@@ -204,6 +221,7 @@ def rewrite_html(html, page):
         )
         html = html.replace('type="image/jpg"', 'type="image/webp"')
     html = stamp_form_names(html, page)
+    html = stamp_vendor_notice(html)
     html = ensure_tracking(html, page)
     return html
 
@@ -215,6 +233,76 @@ def apply_html_fixes(out):
         updated = rewrite_html(original, page)
         if updated != original:
             html_file.write_text(updated, encoding="utf-8")
+
+
+VENDOR_NOTICE_CSS = """
+.vendor-pro-notice {
+  margin: 0 0 18px;
+  padding: 14px 16px 12px;
+  background: var(--pale-rose, #eed9da);
+  border-left: 4px solid var(--primary, #7a191c);
+  border-radius: 12px;
+  color: var(--secondary, #450d10);
+}
+.form-swap .vendor-pro-notice__title,
+.vendor-pro-notice__title {
+  margin: 0 0 6px;
+  font-family: var(--secondary-font, "Nunito", sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary, #7a191c);
+}
+.form-swap .vendor-pro-notice p,
+.vendor-pro-notice p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: inherit;
+}
+.form-swap .vendor-pro-notice .vendor-pro-notice__title {
+  margin: 0 0 6px;
+  font-weight: 700;
+  color: var(--primary, #7a191c);
+}
+.form-swap .vendor-pro-notice a,
+.vendor-pro-notice a {
+  color: var(--primary, #7a191c) !important;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.form-swap .vendor-pro-notice a:hover,
+.form-swap .vendor-pro-notice a:focus-visible,
+.vendor-pro-notice a:hover,
+.vendor-pro-notice a:focus-visible {
+  color: var(--secondary, #450d10) !important;
+}
+@media (max-width: 599px) {
+  .vendor-pro-notice {
+    padding: 12px 14px 10px;
+    border-radius: 10px;
+  }
+  .form-swap .vendor-pro-notice p,
+  .form-swap .vendor-pro-notice__title,
+  .vendor-pro-notice p,
+  .vendor-pro-notice__title {
+    font-size: 14px;
+  }
+}
+"""
+
+
+def ensure_vendor_notice_css(out):
+    css_path = Path(out) / "css" / "mirror.css"
+    if not css_path.exists():
+        return
+    css = css_path.read_text(encoding="utf-8")
+    if ".vendor-pro-notice" in css:
+        return
+    css_path.write_text(css.rstrip() + "\n" + VENDOR_NOTICE_CSS, encoding="utf-8")
 
 
 def apply_launch_fixes(out):
@@ -229,6 +317,7 @@ def apply_launch_fixes(out):
     write_missing_assets(out)
     write_redirects(out)
     apply_html_fixes(out)
+    ensure_vendor_notice_css(out)
     if not (out / "404.html").exists():
         (out / "404.html").write_text(NOT_FOUND, encoding="utf-8")
     else:

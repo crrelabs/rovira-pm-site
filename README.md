@@ -96,7 +96,7 @@ Inquiry Type options: General Inquiry, Vendor Request, Maintenance Request, Prop
 
 ### `vendor` — Vendor Contact
 
-Contact page ("I'm a Vendor") and service pages. Success path `/success`.
+Contact page ("I'm a Vendor") and service pages. Success path `/success`. Each vendor form shows a notice that Rovira Property Management only works with Pro members of [HireAnyPro](https://hireanypro.com/).
 
 | Field | Name | Required |
 | --- | --- | --- |
