@@ -612,11 +612,16 @@ def meta_of(soup, path):
     canon = soup.find("link", rel="canonical")
     canonical = ""
     if canon and canon.get("href") and "rovirapropertymanagement.com" in canon["href"]:
-        canonical = canon["href"].split("?")[0].rstrip("/")
-        if urlparse(canonical).path in ("", "/"):
+        canonical = canon["href"].split("?")[0]
+        canon_path = urlparse(canonical).path or "/"
+        if canon_path in ("", "/"):
             canonical = ORIGIN + "/"
+        elif "." not in canon_path.rstrip("/").rsplit("/", 1)[-1]:
+            canonical = ORIGIN + canon_path.rstrip("/") + "/"
+        else:
+            canonical = ORIGIN + canon_path
     else:
-        canonical = ORIGIN + "/" if path == "/" else ORIGIN + path
+        canonical = ORIGIN + "/" if path == "/" else ORIGIN + path.rstrip("/") + "/"
     forms = []
     amp = None
     for node in soup.find_all(attrs={"data-ion": True}):

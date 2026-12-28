@@ -2,9 +2,11 @@
 """Launch-readiness fixes that must survive a site rebuild."""
 
 import os
+import re
 import struct
 import zlib
 from pathlib import Path
+from urllib.parse import urlparse, urlunparse
 
 ORIGIN = "https://www.rovirapropertymanagement.com"
 CNAME = "www.rovirapropertymanagement.com"
@@ -71,10 +73,80 @@ def local_href(page, target):
     return prefix_for(page) + target.strip("/") + "/"
 
 
+def trailing_slash_url(url):
+    """Return the GitHub Pages URL that serves HTTP 200 for this site page."""
+    if not url:
+        return url
+    parsed = urlparse(url)
+    host = (parsed.netloc or "").lower()
+    if parsed.scheme not in ("http", "https") or host not in (
+        "www.rovirapropertymanagement.com",
+        "rovirapropertymanagement.com",
+    ):
+        return url
+    path = parsed.path or ""
+    if path in ("", "/"):
+        new_path = "/"
+    else:
+        last = path.rstrip("/").rsplit("/", 1)[-1]
+        if "." in last:
+            new_path = path
+        elif path.endswith("/"):
+            new_path = path
+        else:
+            new_path = path + "/"
+    return urlunparse(("https", "www.rovirapropertymanagement.com", new_path, "", parsed.query, parsed.fragment))
+
+
 def canonical_for(path):
     if path in ("", "/"):
         return ORIGIN + "/"
-    return ORIGIN + path
+    clean = path if str(path).startswith("/") else "/" + str(path)
+    last = clean.rstrip("/").rsplit("/", 1)[-1]
+    if "." in last:
+        return ORIGIN + clean
+    return ORIGIN + clean.rstrip("/") + "/"
+
+
+CANONICAL_HREF_FIRST_RE = re.compile(
+    r'(<link\b[^>]*\bhref=["\'])([^"\']+)(["\'][^>]*\brel=["\']canonical["\'])',
+    re.I,
+)
+CANONICAL_REL_FIRST_RE = re.compile(
+    r'(<link\b[^>]*\brel=["\']canonical["\'][^>]*\bhref=["\'])([^"\']+)(["\'])',
+    re.I,
+)
+OG_TWITTER_CONTENT_FIRST_RE = re.compile(
+    r'(<meta\b[^>]*\bcontent=["\'])([^"\']+)(["\'][^>]*\b(?:property|name)=["\'](?:og:url|twitter:url)["\'])',
+    re.I,
+)
+OG_TWITTER_PROP_FIRST_RE = re.compile(
+    r'(<meta\b[^>]*\b(?:property|name)=["\'](?:og:url|twitter:url)["\'][^>]*\bcontent=["\'])([^"\']+)(["\'])',
+    re.I,
+)
+JSON_LD_PAGE_URL_RE = re.compile(
+    r'("(?:url|mainEntityOfPage)"\s*:\s*")([^"]+)(")'
+)
+
+
+def _replace_attr_url(match):
+    return match.group(1) + trailing_slash_url(match.group(2)) + match.group(3)
+
+
+def normalize_html_urls(html):
+    html = CANONICAL_HREF_FIRST_RE.sub(_replace_attr_url, html)
+    html = CANONICAL_REL_FIRST_RE.sub(_replace_attr_url, html)
+    html = OG_TWITTER_CONTENT_FIRST_RE.sub(_replace_attr_url, html)
+    html = OG_TWITTER_PROP_FIRST_RE.sub(_replace_attr_url, html)
+    html = JSON_LD_PAGE_URL_RE.sub(_replace_attr_url, html)
+    return html
+
+
+def normalize_sitemap(xml):
+    def replace_loc(match):
+        return "<loc>" + trailing_slash_url(match.group(1).strip()) + "</loc>"
+
+    return re.sub(r"<loc>\s*(.*?)\s*</loc>", replace_loc, xml)
 
 
 def redirect_html(src, dest):
@@ -223,6 +295,7 @@ def rewrite_html(html, page):
     html = stamp_form_names(html, page)
     html = stamp_vendor_notice(html)
     html = ensure_tracking(html, page)
+    html = normalize_html_urls(html)
     return html
 
 
@@ -317,6 +390,9 @@ def apply_launch_fixes(out):
     write_missing_assets(out)
     write_redirects(out)
     apply_html_fixes(out)
+    sitemap_path = out / "sitemap.xml"
+    if sitemap_path.exists():
+        sitemap_path.write_text(normalize_sitemap(sitemap_path.read_text(encoding="utf-8")), encoding="utf-8")
     ensure_vendor_notice_css(out)
     if not (out / "404.html").exists():
         (out / "404.html").write_text(NOT_FOUND, encoding="utf-8")

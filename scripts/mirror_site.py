@@ -378,7 +378,7 @@ def main():
     for path in paths:
         if path in ("/success", "/amp-success", "/services-step-2"):
             continue
-        loc = ORIGIN + ("/" if path == "/" else path)
+        loc = ORIGIN + ("/" if path == "/" else path.rstrip("/") + "/")
         rows.append(f"<url><loc>{loc}</loc></url>")
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
