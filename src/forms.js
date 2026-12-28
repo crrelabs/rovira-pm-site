@@ -136,7 +136,7 @@
     }
     data._honey = "";
     data._subject = formSubject(form);
-    data._template = "table";
+    data._template = "basic";
     var cc = zapierCc(form);
     if (cc) data._cc = cc;
     var email = replyTo(form);
