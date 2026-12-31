@@ -209,6 +209,10 @@
         window.location.href = next;
         return;
       }
+      if (form.classList.contains("analysis-compact") && form.getAttribute("data-revealed") !== "1") {
+        revealCompactAnalysis(form, true);
+        return;
+      }
       if (form.closest(".calc-form") && typeof window.cmdCalc_Click === "function") {
         window.cmdCalc_Click(form);
       }
@@ -220,6 +224,43 @@
     return values.map(function (value) {
       return '<option value="' + value + '">' + value + "</option>";
     }).join("");
+  }
+
+  function revealCompactAnalysis(form, focusName) {
+    var contact = form.querySelector(".home-analysis__contact");
+    var address = form.querySelector("[name='propertyAddress']");
+    if (!address || !address.value.trim()) {
+      if (address) address.focus();
+      return;
+    }
+    form.setAttribute("data-revealed", "1");
+    if (contact) {
+      contact.hidden = false;
+      contact.querySelectorAll("input").forEach(function (field) {
+        field.required = true;
+      });
+    }
+    if (focusName) {
+      var name = form.querySelector("[name='contactName']");
+      if (name) name.focus();
+    }
+  }
+
+  function bindCompactAnalysis() {
+    document.querySelectorAll("form.analysis-compact").forEach(function (form) {
+      var contact = form.querySelector(".home-analysis__contact");
+      var address = form.querySelector("[name='propertyAddress']");
+      if (contact) {
+        contact.hidden = true;
+        contact.querySelectorAll("input").forEach(function (field) {
+          field.required = false;
+        });
+      }
+      if (!address) return;
+      address.addEventListener("input", function () {
+        if (address.value.trim().length >= 5) revealCompactAnalysis(form, false);
+      });
+    });
   }
 
   function injectStepOne() {
@@ -353,6 +394,7 @@
   injectStepOne();
   injectStepTwo();
   bindSearch();
+  bindCompactAnalysis();
   document.querySelectorAll("form[data-rovira-form]").forEach(bindLeadForm);
   bindLeadClicks();
 })();
