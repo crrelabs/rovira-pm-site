@@ -30,6 +30,143 @@
 @media (max-width: 991px) {
   #home-banner { background-position: 68% center; }
 }
+#home-banner.home-banner--analysis,
+#home-banner:has(.home-analysis) {
+  height: auto;
+  min-height: 760px;
+  overflow: visible;
+  padding-bottom: 28px;
+}
+#home-banner:has(.home-analysis) .prompt {
+  padding-top: 48px;
+  margin-bottom: 0;
+}
+.home-analysis {
+  position: relative;
+  z-index: 9;
+  width: min(720px, calc(100% - 24px));
+  margin: 22px auto 0;
+  padding: 20px 20px 18px;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+  text-align: left;
+}
+.home-analysis__lead {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #222;
+}
+.home-analysis label {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.home-analysis input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #cfcfce;
+  border-radius: 8px;
+  background: #fff;
+}
+.home-analysis__contact {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.home-analysis .btn {
+  margin-top: 12px;
+}
+#home-banner:has(.home-analysis) #home-ctas {
+  padding-top: 28px;
+}
+@media (max-width: 767px) {
+  #home-banner:has(.home-analysis) .prompt {
+    padding-top: 28px;
+  }
+  .home-analysis {
+    margin-top: 16px;
+    padding: 16px 14px 14px;
+  }
+  .home-analysis__contact {
+    grid-template-columns: 1fr;
+  }
+}
+.cost-calculator {
+  margin: 40px auto 10px;
+  padding: 28px 22px;
+  max-width: 980px;
+  text-align: left;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+.cost-calculator h2,
+.cost-calculator h3 {
+  text-align: left;
+}
+.cost-calculator__note,
+.cost-calculator__fees {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cost-calculator__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin: 18px 0;
+}
+.cost-calculator label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.cost-calculator input,
+.cost-calculator select {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  border: 1px solid #cfcfce;
+  border-radius: 8px;
+  background: #fff;
+}
+.cost-calculator__results {
+  min-height: 280px;
+  margin-top: 8px;
+  padding: 16px;
+  background: #f7f4f4;
+  border-radius: 12px;
+}
+.cost-calculator__list {
+  margin: 0;
+}
+.cost-calculator__list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e4dcdc;
+}
+.cost-calculator__list dt {
+  font-weight: 600;
+}
+.cost-calculator__list dd {
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+@media (max-width: 767px) {
+  .cost-calculator__grid {
+    grid-template-columns: 1fr;
+  }
+  .cost-calculator {
+    padding: 20px 14px;
+  }
+}
 .vendor-pro-notice {
   margin: 0 0 18px;
   padding: 14px 16px 12px;

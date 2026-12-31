@@ -49,7 +49,7 @@ python3 scripts/mirror_site.py
 | `/miami-homes-for-sale`, `/sellers`, `/buyers`, `/closing`, `/choosing-an-agent`, `/starting-your-search`, `/inspections-and-appraisals` | These live URLs 404. Internal links now go to the closest live pages, and each old path serves a noindex redirect so the URL itself does not 404. |
 | `/our-team` | Uses the real team from `/about`: Carlos Rovira, Isabel Rovira, Jennifer Lawson, Joclynn Feito, Vanessa Oviedo (logo mark; the live About page has no bio), and Cecelia Columbro, with the titles and bios published there. |
 
-135 URLs are in `sitemap.xml`. Redirect aliases, `/index`, `/success`, `/amp-success`, `/services-step-2`, and `404.html` stay out of the sitemap.
+139 URLs are in `sitemap.xml`. Redirect aliases, `/index`, `/success`, `/amp-success`, `/services-step-2`, and `404.html` stay out of the sitemap.
 
 Old in-content links that already redirect or that 404 were pointed at the current page: `/team/about-us` to `/about`, `/services/property-management` to `/miami-property-management`, `/services/leasing-services` to `/marketing`, `/services/coaching-and-consulting-services` to `/coaching-and-consulting`, and old `/blog/{uuid}/slug` links to `/blog/slug` when that post exists.
 
@@ -138,6 +138,8 @@ Service Required options: Property Management, Leasing, Tenant Placement, All.
 
 On pricing and service heroes. GET to `/services-step-2` with `propertyAddress`. Placeholder: "Enter Your Rental Property Address For A Free Rental Analysis*".
 
+The homepage hero uses a compact Free Rental Analysis form. The first field is `propertyAddress`. After the address is entered, the form reveals `contactName`, `contactEmail`, and `contactPhone`. It posts through the same FormSubmit AJAX path as the step 2 analysis form, with `_template` `basic`, the Free Rental Analysis Zapier CC, and the `/amp-success/` success path.
+
 ### `analysis-2` — Free rental analysis step 2
 
 `/services-step-2` (noindex). Success path `/amp-success`. This replaces the hosted analysis widget. Beds are 1–10. Baths are 1–10 in half steps. Property Type is Single Family Home (`Single Family`) or Multi-Family (`Multi-Family`).
@@ -182,6 +184,8 @@ On pricing and service heroes. GET to `/services-step-2` with `propertyAddress`.
 | Monthly Payment | `pmt` | filled by the calculator |
 
 The blog search box filters posts in the browser. It is not a lead form.
+
+The pricing page includes a self-managing vs. professional management cost calculator. It uses only the Economy, Full Service, and Premium fees published on that page. Outputs are labeled as estimates.
 
 ## Schema
 
